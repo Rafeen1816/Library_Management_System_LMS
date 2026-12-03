@@ -1,0 +1,41 @@
+﻿@page
+@model RegisterModel
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Create account";
+}
+
+<main class="card auth-card">
+    <div class="card-body">
+        <div class="text-center mb-4">
+            <span class="auth-mark mb-3"><i class="bi bi-book-half" aria-hidden="true"></i></span>
+            <p class="auth-brand mb-1">GEN-Z LIBRARY</p>
+            <h1 class="h3 mb-2">Create your account</h1>
+            <p class="auth-subtitle mb-0">Join the library to browse and request books.</p>
+        </div>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label">Email address</label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="email" placeholder="you@example.com" />
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label"></label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" placeholder="Create a password" />
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Enter your password again" />
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2">Create account</button>
+        </form>
+        <p class="text-center text-secondary mt-4 mb-0">Already have an account? <a asp-area="Identity" asp-page="/Account/Login">Sign in</a></p>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

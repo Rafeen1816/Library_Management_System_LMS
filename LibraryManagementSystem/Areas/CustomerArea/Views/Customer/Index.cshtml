@@ -1,0 +1,225 @@
+﻿@model IEnumerable<LibraryManagementSystem.ViewModels.Customer.BookLoanViewModel>
+@{
+    Layout = "~/Views/Shared/_AdminPage.cshtml";
+    ViewData["Title"] = "Browse books";
+    var books = Model.ToList();
+    var categories = books
+        .Select(item => item.Product.Category?.CategoryName)
+        .Where(name => !string.IsNullOrWhiteSpace(name))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(name => name)
+        .ToList();
+    var availableCount = books.Count(item => item.Product.ProductQuantity > 0);
+}
+
+<section class="catalogue-hero mb-4">
+    <div class="catalogue-hero-content">
+        <p class="catalogue-hero-kicker mb-2"><i class="bi bi-book-half me-2" aria-hidden="true"></i>YOUR LIBRARY, YOUR NEXT CHAPTER</p>
+        <h1 class="catalogue-hero-title mb-2">Find your next great read.</h1>
+        <p class="mb-4">Explore the collection, discover something new, and borrow your next favorite.</p>
+        <div class="catalogue-search">
+            <label for="bookSearch" class="library-visually-hidden">Search books by title or author</label>
+            <i class="bi bi-search catalogue-search-icon" aria-hidden="true"></i>
+            <input id="bookSearch" type="search" class="form-control" placeholder="Search by title or author" autocomplete="off" />
+        </div>
+        <div class="catalogue-hero-stats mt-4">
+            <span><strong>@books.Count</strong> books to explore</span>
+            <span><strong>@availableCount</strong> available to borrow</span>
+        </div>
+    </div>
+</section>
+
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+@if (books.Any())
+{
+    <div class="catalogue-toolbar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <p class="text-secondary small mb-0" id="catalogueCount" aria-live="polite">Showing @books.Count books</p>
+        <div class="catalogue-filters d-flex flex-wrap gap-2" role="group" aria-label="Filter books by category">
+            <button type="button" class="btn btn-sm catalogue-filter active" data-category-filter="all" aria-pressed="true">All books</button>
+            @foreach (var category in categories)
+            {
+                <button type="button" class="btn btn-sm catalogue-filter" data-category-filter="@category" aria-pressed="false">@category</button>
+            }
+        </div>
+    </div>
+    <div class="row g-3" id="bookGrid">
+        @foreach (var item in books)
+        {
+            var product = item.Product;
+            <div class="col-12 col-sm-6 col-lg-4 col-xxl-3 book-entry" data-category="@product.Category?.CategoryName">
+                <article class="card book-card h-100">
+                    <div class="book-cover-wrap">
+                        @if (!string.IsNullOrWhiteSpace(product.ProductImage))
+                        {
+                            <img src="@product.ProductImage" class="book-cover" alt="Illustrative reading photo for @product.ProductName" loading="lazy" decoding="async" />
+                        }
+                        else
+                        {
+                            <div class="book-cover book-cover-fallback d-grid place-items-center" role="img" aria-label="Book image unavailable">
+                                <i class="bi bi-book-half fs-1" aria-hidden="true"></i>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(product.Category?.CategoryName))
+                        {
+                            <span class="book-category-badge">@product.Category.CategoryName</span>
+                        }
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <p class="text-uppercase text-secondary small mb-2">@product.Category?.CategoryName</p>
+                        <h2 class="h6 book-title mb-1">@product.ProductName</h2>
+                        <p class="book-author small mb-3">by @product.ProductAuthor</p>
+                        <div class="d-flex justify-content-between align-items-center mt-auto mb-3">
+                            <span class="fw-semibold">@(product.ProductPrice == 0 ? "Free" : $"৳{product.ProductPrice:N2}")</span>
+                            <span class="badge rounded-pill @(product.ProductQuantity > 0 ? "text-bg-success" : "text-bg-secondary")">
+                                @(product.ProductQuantity > 0 ? $"{product.ProductQuantity} available" : "Unavailable")
+                            </span>
+                        </div>
+                        <a asp-area="CustomerArea" asp-controller="Customer" asp-action="Details" asp-route-id="@product.ProductId" class="btn btn-outline-primary w-100 mb-2">Book details</a>
+                        @if (item.BookLoan == null || item.BookLoan.Status == LoanStatus.Rejected)
+                        {
+                            if (product.ProductQuantity > 0)
+                            {
+                                <button type="button" class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#borrowModal" data-product-id="@product.ProductId">Request to borrow</button>
+                            }
+                            else
+                            {
+                                <div class="small text-secondary text-center">
+                                    @if (item.NextAvailableDate.HasValue)
+                                    {
+                                        <span>Expected back @item.NextAvailableDate.Value.ToString("dd MMM yyyy")</span>
+                                    }
+                                    else
+                                    {
+                                        <span>No copies are available right now.</span>
+                                    }
+                                </div>
+                            }
+                        }
+                        else if (item.BookLoan.Status == LoanStatus.Pending)
+                        {
+                            <div class="alert alert-warning py-2 mb-0 text-center">Request pending</div>
+                        }
+                        else if (item.BookLoan.Status == LoanStatus.Approved && item.BookLoan.ReturnDate == null)
+                        {
+                            <form asp-area="CustomerArea" asp-controller="Customer" asp-action="ReturnBook" method="post">
+                                <input type="hidden" name="BookLoanId" value="@item.BookLoan.BookLoanId" />
+                                <button type="submit" class="btn btn-outline-primary w-100">Request return</button>
+                            </form>
+                        }
+                        else if (item.BookLoan.Status == LoanStatus.ReturnPending)
+                        {
+                            <div class="alert alert-info py-2 mb-0 text-center">Return awaiting approval</div>
+                        }
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+    <section id="noSearchResults" class="surface-card empty-state py-5 mt-3" hidden>
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <h2 class="h5 text-dark">No books match your search</h2>
+        <p class="text-secondary mb-0">Try another title, author, or category.</p>
+    </section>
+}
+else
+{
+    <section class="surface-card empty-state py-5">
+        <i class="bi bi-book" aria-hidden="true"></i>
+        <h2 class="h5 text-dark">No books are listed yet</h2>
+        <p class="text-secondary mb-0">Please check back later for new additions to the collection.</p>
+    </section>
+}
+
+<div class="modal fade" id="borrowModal" tabindex="-1" aria-labelledby="borrowModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-area="CustomerArea" asp-action="BorrowBook" asp-controller="Customer" method="post">
+                <div class="modal-header">
+                    <div><h2 class="modal-title h5" id="borrowModalLabel">Request this book</h2><p class="text-secondary small mb-0">Choose your planned borrowing dates.</p></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="BookLoan.ProductId" id="ProductId" />
+                    <div class="mb-3">
+                        <label for="BorrowDate" class="form-label">Borrow date</label>
+                        <input type="date" name="BookLoan.BorrowDate" id="BorrowDate" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="DueDate" class="form-label">Planned return date</label>
+                        <input type="date" name="BookLoan.DueDate" id="DueDate" class="form-control" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const search = document.getElementById('bookSearch');
+            const entries = Array.from(document.querySelectorAll('.book-entry'));
+            const filterButtons = Array.from(document.querySelectorAll('[data-category-filter]'));
+            const noResults = document.getElementById('noSearchResults');
+            const count = document.getElementById('catalogueCount');
+            let activeCategory = 'all';
+
+            function updateCatalogue() {
+                const query = search.value.trim().toLocaleLowerCase();
+                let visibleCount = 0;
+                entries.forEach(entry => {
+                    const matchesSearch = entry.textContent.toLocaleLowerCase().includes(query);
+                    const category = (entry.dataset.category || '').toLocaleLowerCase();
+                    const matchesCategory = activeCategory === 'all' || category === activeCategory.toLocaleLowerCase();
+                    const isVisible = matchesSearch && matchesCategory;
+                    entry.classList.toggle('d-none', !isVisible);
+                    if (isVisible) visibleCount++;
+                });
+                noResults.hidden = visibleCount > 0;
+                count.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'book' : 'books'}`;
+            }
+
+            search.addEventListener('input', updateCatalogue);
+            filterButtons.forEach(button => button.addEventListener('click', function () {
+                activeCategory = button.dataset.categoryFilter;
+                filterButtons.forEach(filter => {
+                    const isActive = filter === button;
+                    filter.classList.toggle('active', isActive);
+                    filter.setAttribute('aria-pressed', isActive);
+                });
+                updateCatalogue();
+            }));
+
+            const borrowModal = document.getElementById('borrowModal');
+            const borrowDate = document.getElementById('BorrowDate');
+            const dueDate = document.getElementById('DueDate');
+            borrowModal.addEventListener('show.bs.modal', function (event) {
+                const today = new Date();
+                const due = new Date(today);
+                due.setDate(due.getDate() + 14);
+                const formatDate = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+                borrowDate.value = formatDate(today);
+                borrowDate.min = formatDate(today);
+                dueDate.min = formatDate(today);
+                dueDate.value = formatDate(due);
+                document.getElementById('ProductId').value = event.relatedTarget.dataset.productId;
+            });
+            borrowDate.addEventListener('change', function () {
+                dueDate.min = borrowDate.value;
+                if (dueDate.value < borrowDate.value) dueDate.value = borrowDate.value;
+            });
+        });
+    </script>
+}

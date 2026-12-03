@@ -1,0 +1,126 @@
+﻿@model LibraryManagementSystem.ViewModels.Customer.BookLoanViewModel
+@{
+    Layout = "~/Views/Shared/_AdminPage.cshtml";
+    ViewData["Title"] = Model.Product.ProductName;
+}
+
+<div class="mb-3"><a asp-area="CustomerArea" asp-controller="Customer" asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back to books</a></div>
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+<section class="surface-card">
+    <div class="row g-4 align-items-start">
+        <div class="col-12 col-md-4 col-xl-3 text-center">
+            <div class="book-detail-image-wrap">
+                @if (!string.IsNullOrWhiteSpace(Model.Product.ProductImage))
+                {
+                    <img src="@Model.Product.ProductImage" class="book-detail-image" alt="Illustrative reading photo for @Model.Product.ProductName" loading="lazy" decoding="async" />
+                }
+                else
+                {
+                    <div class="book-detail-image book-cover-fallback d-grid place-items-center" role="img" aria-label="Book image unavailable"><i class="bi bi-book-half display-3" aria-hidden="true"></i></div>
+                }
+            </div>
+        </div>
+        <div class="col-12 col-md-8 col-xl-9">
+            <p class="eyebrow mb-2">@Model.Product.Category?.CategoryName</p>
+            <h1 class="h2 mb-1">@Model.Product.ProductName</h1>
+            <p class="text-secondary">by @Model.Product.ProductAuthor</p>
+            <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+                <span class="h4 mb-0">@(Model.Product.ProductPrice == 0 ? "Free" : $"৳{Model.Product.ProductPrice:N2}")</span>
+                <span class="badge rounded-pill @(Model.Product.ProductQuantity > 0 ? "text-bg-success" : "text-bg-secondary")">
+                    @(Model.Product.ProductQuantity > 0 ? $"{Model.Product.ProductQuantity} available" : "Currently unavailable")
+                </span>
+            </div>
+            <p class="small text-secondary mb-4">ISBN: @Model.Product.ProductISBN</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Product.Description))
+            {
+                <div class="book-description mb-4">@Html.Raw(Model.Product.Description)</div>
+            }
+
+            @if (Model.BookLoan == null || Model.BookLoan.Status == LoanStatus.Rejected)
+            {
+                if (Model.Product.ProductQuantity > 0)
+                {
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#borrowModal" data-product-id="@Model.Product.ProductId">Request to borrow</button>
+                }
+                else
+                {
+                    <div class="alert alert-warning mb-0">
+                        @if (ViewBag.NextAvailableDate is DateTime nextAvailableDate)
+                        {
+                            <span>Expected back on <strong>@nextAvailableDate.ToString("dd MMMM yyyy")</strong>.</span>
+                        }
+                        else
+                        {
+                            <span>No expected return date is available yet.</span>
+                        }
+                    </div>
+                }
+            }
+            else if (Model.BookLoan.Status == LoanStatus.Pending)
+            {
+                <div class="alert alert-warning mb-0">Your borrow request is awaiting approval.</div>
+            }
+            else if (Model.BookLoan.Status == LoanStatus.Approved && Model.BookLoan.ReturnDate == null)
+            {
+                <form asp-area="CustomerArea" asp-controller="Customer" asp-action="ReturnBook" method="post">
+                    <input type="hidden" name="BookLoanId" value="@Model.BookLoan.BookLoanId" />
+                    <button type="submit" class="btn btn-outline-primary">Request a return</button>
+                </form>
+            }
+            else if (Model.BookLoan.Status == LoanStatus.ReturnPending)
+            {
+                <div class="alert alert-info mb-0">Your return request is awaiting approval.</div>
+            }
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="borrowModal" tabindex="-1" aria-labelledby="borrowModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-area="CustomerArea" asp-action="BorrowBook" asp-controller="Customer" method="post">
+                <div class="modal-header">
+                    <div><h2 class="modal-title h5" id="borrowModalLabel">Request this book</h2><p class="text-secondary small mb-0">Choose your planned borrowing dates.</p></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="BookLoan.ProductId" id="ProductId" />
+                    <div class="mb-3"><label for="BorrowDate" class="form-label">Borrow date</label><input type="date" name="BookLoan.BorrowDate" id="BorrowDate" class="form-control" required /></div>
+                    <div class="mb-3"><label for="DueDate" class="form-label">Planned return date</label><input type="date" name="BookLoan.DueDate" id="DueDate" class="form-control" required /></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const modal = document.getElementById('borrowModal');
+            const borrowDate = document.getElementById('BorrowDate');
+            const dueDate = document.getElementById('DueDate');
+            modal.addEventListener('show.bs.modal', function (event) {
+                const today = new Date();
+                const due = new Date(today);
+                due.setDate(due.getDate() + 14);
+                const formatDate = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+                borrowDate.value = formatDate(today);
+                borrowDate.min = formatDate(today);
+                dueDate.min = formatDate(today);
+                dueDate.value = formatDate(due);
+                document.getElementById('ProductId').value = event.relatedTarget.dataset.productId;
+            });
+            borrowDate.addEventListener('change', function () {
+                dueDate.min = borrowDate.value;
+                if (dueDate.value < borrowDate.value) dueDate.value = borrowDate.value;
+            });
+        });
+    </script>
+}

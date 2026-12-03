@@ -1,0 +1,36 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPage.cshtml";
+    ViewData["Title"] = "Categories";
+}
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <p class="eyebrow mb-2">CATALOGUE MANAGEMENT</p>
+        <h1 class="h2 mb-1">Categories</h1>
+        <p class="text-secondary mb-0">Organize books so readers can find them more easily.</p>
+    </div>
+    <a asp-controller="Category" asp-action="UpsertCategory" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Add a category
+    </a>
+</div>
+<section class="surface-card">
+        @Html.AntiForgeryToken()
+        <div class="table-responsive">
+
+        <table class="table table-bordered table-striped text-center" id="CategoryTable">
+            <thead>
+                <tr>
+                    <th>
+                        Category Name
+                    </th>
+                    <th>
+                        Description
+                    </th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+        </table>
+        </div>
+</section>
+@section Scripts{
+    <script src="~/js/CategoryView.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,68 @@
+@model IEnumerable<BookLoan>
+@{
+    ViewData["Title"] = "Borrow requests";
+    Layout = "~/Views/Shared/_AdminPage.cshtml";
+}
+
+<div class="page-heading mb-4">
+    <p class="eyebrow mb-2">LOAN MANAGEMENT</p>
+    <h1 class="h2 mb-1">Borrow requests</h1>
+    <p class="text-secondary mb-0">Review all readers waiting for a borrowing decision.</p>
+</div>
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+@if (TempData["Warning"] is string warningMessage)
+{
+    <div class="alert alert-warning" role="status">@warningMessage</div>
+}
+
+@if (Model.Any())
+{
+    <section class="surface-card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr><th scope="col">Book</th><th scope="col">Reader</th><th scope="col">Requested</th><th scope="col">Due date</th><th scope="col">Actions</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var request in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@request.Product.ProductName</td>
+                        <td>@request.User.Email</td>
+                        <td>@request.BorrowDate.ToString("dd MMM yyyy")</td>
+                        <td>@request.DueDate.ToString("dd MMM yyyy")</td>
+                        <td class="text-nowrap">
+                            @if (request.Product.ProductQuantity > 0)
+                            {
+                                <form asp-area="AdminArea" asp-controller="Admin" asp-action="ApproveRequest" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@request.BookLoanId" />
+                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-secondary">Out of stock</span>
+                            }
+                            <form asp-area="AdminArea" asp-controller="Admin" asp-action="RejectRequest" method="post" class="d-inline ms-1">
+                                <input type="hidden" name="id" value="@request.BookLoanId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Decline</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+else
+{
+    <section class="surface-card empty-state py-5">
+        <i class="bi bi-check2-circle" aria-hidden="true"></i>
+        <h2 class="h5 text-dark">No pending borrow requests</h2>
+        <p class="text-secondary mb-0">New reader requests will appear here.</p>
+    </section>
+}

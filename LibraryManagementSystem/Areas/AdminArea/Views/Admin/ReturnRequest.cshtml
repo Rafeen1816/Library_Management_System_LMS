@@ -1,0 +1,67 @@
+﻿@model IEnumerable<LibraryManagementSystem.ViewModels.Admin.ReturnRequestViewModel>
+@{
+    ViewData["Title"] = "Return requests";
+    Layout = "~/Views/Shared/_AdminPage.cshtml";
+}
+
+<div class="page-heading mb-4">
+    <p class="eyebrow mb-2">LOAN MANAGEMENT</p>
+    <h1 class="h2 mb-1">Return requests</h1>
+    <p class="text-secondary mb-0">Review books readers have asked to return.</p>
+</div>
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+@if (TempData["Warning"] is string warningMessage)
+{
+    <div class="alert alert-warning" role="status">@warningMessage</div>
+}
+
+@if (Model.Any())
+{
+    <section class="surface-card">
+    <div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Book</th>
+                <th>User</th>
+                <th>Borrowed On</th>
+                <th>Due Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var request in Model)
+            {
+                <tr>
+                    <td>@request.ProductName</td>
+                    <td>@request.UserName</td>
+                    <td>@request.BorrowDate.ToString("dd MMM yyyy")</td>
+                    <td>@request.DueDate?.ToString("dd MMM yyyy")</td>
+                    <td>
+                        <form asp-action="ApproveReturn" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@request.BookLoanId" />
+                            <button class="btn btn-sm btn-success" type="submit">✓ Approve</button>
+                        </form>
+                        <form asp-action="RejectReturn" method="post" class="d-inline ms-2">
+                            <input type="hidden" name="id" value="@request.BookLoanId" />
+                            <button class="btn btn-sm btn-danger" type="submit">✕ Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+    </section>
+}
+else
+{
+    <section class="surface-card empty-state py-5">
+        <i class="bi bi-check2-circle" aria-hidden="true"></i>
+        <h2 class="h5 text-dark">No return requests</h2>
+        <p class="text-secondary mb-0">There are no books waiting for return approval.</p>
+    </section>
+}

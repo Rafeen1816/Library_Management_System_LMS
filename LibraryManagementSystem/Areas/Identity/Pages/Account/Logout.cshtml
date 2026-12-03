@@ -1,0 +1,26 @@
+﻿@page
+@model LogoutModel
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Sign out";
+}
+
+<main class="card auth-card">
+    <div class="card-body text-center">
+        <span class="auth-mark mb-3"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+        @if (User.Identity?.IsAuthenticated ?? false)
+        {
+            <h1 class="h3">Sign out of your account?</h1>
+            <p class="auth-subtitle">You can sign in again whenever you’re ready.</p>
+            <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
+                <button type="submit" class="btn btn-primary w-100">Sign out</button>
+            </form>
+        }
+        else
+        {
+            <h1 class="h3">You’re signed out</h1>
+            <p class="auth-subtitle">You have successfully signed out of GEN-Z Library.</p>
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary w-100">Sign in</a>
+        }
+    </div>
+</main>

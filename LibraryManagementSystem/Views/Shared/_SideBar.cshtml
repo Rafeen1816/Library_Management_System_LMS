@@ -1,0 +1,110 @@
+﻿<aside id="appSidebar" class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark" aria-label="Library navigation">
+    <!--begin::Sidebar Brand-->
+    <div class="sidebar-brand">
+        <!--begin::Brand Link-->
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-area="AdminArea" asp-controller="Admin" asp-action="Dashboard" class="brand-link">
+                <span class="brand-image opacity-75"><i class="bi bi-book-half" aria-hidden="true"></i></span>
+                <span class="brand-text fw-light">GEN-Z Library</span>
+            </a>
+        }
+        else if (User.IsInRole("Customer"))
+        {
+            <a asp-area="CustomerArea" asp-controller="Customer" asp-action="Index" class="brand-link">
+                <span class="brand-image opacity-75"><i class="bi bi-book-half" aria-hidden="true"></i></span>
+                <span class="brand-text fw-light">GEN-Z Library</span>
+            </a>
+        }
+        else
+        {
+            <a asp-area="" asp-controller="Home" asp-action="AccessDenied" class="brand-link">
+                <span class="brand-image opacity-75"><i class="bi bi-book-half" aria-hidden="true"></i></span>
+                <span class="brand-text fw-light">GEN-Z Library</span>
+            </a>
+        }
+        <!--end::Brand Link-->
+    </div>
+    <!--end::Sidebar Brand-->
+    <!--begin::Sidebar Wrapper-->
+    <div class="sidebar-wrapper">
+        <nav class="mt-2">
+            <!--begin::Sidebar Menu-->
+            @if(User.IsInRole("Admin"))
+            {
+                <ul class="nav sidebar-menu flex-column"
+                    data-lte-toggle="treeview"
+                    role="menu"
+                    data-accordion="false">
+                    <li class="nav-item menu-open">
+                        <a class="nav-link active">
+                            <i class="nav-icon bi bi-speedometer"></i>
+                            <p>
+                                Admin Panel
+                                <i class="nav-arrow bi bi-chevron-right"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-area="AdminArea" asp-controller="Admin" asp-action="Dashboard" class="nav-link">
+                                    <i class="nav-icon bi bi-circle"></i>
+                                    <p>Dashboard</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-area="AdminArea" asp-controller="Admin" asp-action="Index" class="nav-link">
+                                    <i class="nav-icon bi bi-circle"></i>
+                                    <p>User List</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-area="AdminArea" asp-controller="Admin" asp-action="BorrowRequests" class="nav-link">
+                                    <i class="nav-icon bi bi-inbox" aria-hidden="true"></i>
+                                    <p>Borrow requests</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-area="AdminArea" asp-controller="Category" asp-action="Index" class="nav-link">
+                                    <i class="nav-icon bi bi-tags" aria-hidden="true"></i>
+                                    <p>Categories</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-area="AdminArea" asp-controller="Product" asp-action="Index" class="nav-link">
+                                    <i class="nav-icon bi bi-circle"></i>
+                                    <p>Product</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-area="AdminArea" asp-controller="Admin" asp-action="ReturnRequest" class="nav-link">
+                                    <i class="nav-icon bi bi-circle"></i>
+                                    <p>Return Request</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            }
+            @if (User.IsInRole("Customer"))
+            {
+                <ul class="nav sidebar-menu flex-column" role="menu">
+                    <li class="nav-header text-uppercase">Your library</li>
+                    <li class="nav-item">
+                        <a asp-area="CustomerArea" asp-controller="Customer" asp-action="Index" class="nav-link">
+                            <i class="nav-icon bi bi-search" aria-hidden="true"></i>
+                            <p>Browse books</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-area="CustomerArea" asp-controller="Customer" asp-action="History" class="nav-link">
+                            <i class="nav-icon bi bi-clock-history" aria-hidden="true"></i>
+                            <p>My loans</p>
+                        </a>
+                    </li>
+                </ul>
+            }
+            <!--end::Sidebar Menu-->
+        </nav>
+    </div>
+    <!--end::Sidebar Wrapper-->
+</aside>

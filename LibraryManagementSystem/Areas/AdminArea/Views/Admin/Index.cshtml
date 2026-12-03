@@ -1,0 +1,32 @@
+﻿@model List<LibraryManagementSystem.Models.ApplicationUser>
+
+@{
+    Layout = "~/Views/Shared/_AdminPage.cshtml";
+    ViewData["Title"] = "Library users";
+}
+
+<div class="page-heading mb-4">
+    <p class="eyebrow mb-2">ACCESS MANAGEMENT</p>
+    <h1 class="h2 mb-1">Library users</h1>
+    <p class="text-secondary mb-0">Review member accounts and update their assigned roles.</p>
+</div>
+<section class="surface-card">
+    <h2 class="h5 mb-3">All users</h2>
+    <div class="table-responsive">
+        @Html.AntiForgeryToken()
+        <table class="table align-middle mb-0" id="_dataTable">
+            <thead class="thead-light">
+                <tr>
+                    <th class="bg-secondary text-white">Email</th>
+                    <th class="bg-secondary text-white">Phone Number</th>
+                    <th class="bg-secondary text-white">Role</th>
+                    <th class="bg-secondary text-white">Actions</th>
+                </tr>
+            </thead>
+            
+        </table>
+    </div>
+</section>
+@section Scripts{
+    <script src="~/js/TableData.js" asp-append-version="true"></script>
+}

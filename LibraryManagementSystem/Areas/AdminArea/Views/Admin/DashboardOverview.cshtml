@@ -1,0 +1,112 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Library overview";
+}
+
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <p class="eyebrow mb-2">LIBRARY MANAGEMENT</p>
+        <h1 class="h2 mb-1">Good day, @User.Identity?.Name</h1>
+        <p class="text-secondary mb-0">Here’s what’s happening in your library today.</p>
+    </div>
+    <a asp-area="AdminArea" asp-controller="Product" asp-action="Upsert" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Add a book
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="metric-card h-100">
+            <span class="metric-icon"><i class="bi bi-book" aria-hidden="true"></i></span>
+            <p class="metric-label">Book titles</p>
+            <p class="metric-value">@Model.TitleCount</p>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="metric-card h-100">
+            <span class="metric-icon metric-icon-green"><i class="bi bi-bookshelf" aria-hidden="true"></i></span>
+            <p class="metric-label">Available copies</p>
+            <p class="metric-value">@Model.AvailableCopyCount</p>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="metric-card h-100">
+            <span class="metric-icon metric-icon-amber"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+            <p class="metric-label">Borrow requests</p>
+            <p class="metric-value">@Model.PendingBorrowCount</p>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="metric-card h-100">
+            <span class="metric-icon metric-icon-blue"><i class="bi bi-arrow-return-left" aria-hidden="true"></i></span>
+            <p class="metric-label">Return requests</p>
+            <p class="metric-value">@Model.PendingReturnCount</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        <section class="surface-card h-100">
+            <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+                <div>
+                    <h2 class="h5 mb-1">Latest borrow requests</h2>
+                    <p class="text-secondary small mb-0">Review pending requests from readers.</p>
+                </div>
+                <a asp-area="AdminArea" asp-controller="Admin" asp-action="BorrowRequests" class="link-primary text-nowrap">View all requests</a>
+            </div>
+            @if (Model.RecentRequests.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th scope="col">Book</th><th scope="col">Reader</th><th scope="col">Requested</th><th scope="col">Actions</th></tr></thead>
+                        <tbody>
+                        @foreach (var request in Model.RecentRequests)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@request.Product.ProductName</td>
+                                <td>@request.User.Email</td>
+                                <td>@request.BorrowDate.ToString("dd MMM yyyy")</td>
+                                <td class="text-nowrap">
+                                    <form asp-area="AdminArea" asp-controller="Admin" asp-action="ApproveRequest" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@request.BookLoanId" />
+                                        <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                    </form>
+                                    <form asp-area="AdminArea" asp-controller="Admin" asp-action="RejectRequest" method="post" class="d-inline ms-1">
+                                        <input type="hidden" name="id" value="@request.BookLoanId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Decline</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state py-4">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                    <p class="fw-semibold mb-1">You’re all caught up</p>
+                    <p class="text-secondary small mb-0">There are no pending borrow requests.</p>
+                </div>
+            }
+        </section>
+    </div>
+    <div class="col-12 col-xl-4">
+        <section class="surface-card h-100">
+            <h2 class="h5 mb-1">Quick links</h2>
+            <p class="text-secondary small mb-3">Common library tasks.</p>
+            <div class="quick-link-list">
+                <a asp-area="AdminArea" asp-controller="Product" asp-action="Index"><i class="bi bi-collection" aria-hidden="true"></i><span>Manage books</span><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></a>
+                <a asp-area="AdminArea" asp-controller="Category" asp-action="Index"><i class="bi bi-tags" aria-hidden="true"></i><span>Manage categories</span><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></a>
+                <a asp-area="AdminArea" asp-controller="Admin" asp-action="ReturnRequest"><i class="bi bi-arrow-return-left" aria-hidden="true"></i><span>Review returns <span class="badge rounded-pill text-bg-light ms-1">@Model.PendingReturnCount</span></span><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></a>
+                <a asp-area="AdminArea" asp-controller="Admin" asp-action="Index"><i class="bi bi-people" aria-hidden="true"></i><span>Manage readers</span><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></a>
+            </div>
+            <div class="dashboard-summary mt-4">
+                <div><span>Categories</span><strong>@Model.CategoryCount</strong></div>
+                <div><span>Registered users</span><strong>@Model.UserCount</strong></div>
+            </div>
+        </section>
+    </div>
+</div>
